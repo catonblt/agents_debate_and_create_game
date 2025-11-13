@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Guilds - Multiplayer Trading Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #f5e6d3;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8B4513;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr 250px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: #fff8dc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #8B4513;
+        }
+
+        .main-area {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #8B4513;
+        }
+
+        .section {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #8B4513;
+        }
+
+        h2 {
+            color: #8B4513;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        h3 {
+            color: #D2691E;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .commodity-card {
+            display: inline-block;
+            width: 60px;
+            height: 80px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 2px solid #333;
+            padding: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-size: 0.8em;
+        }
+
+        .commodity-card:hover {
+            transform: scale(1.1);
+        }
+
+        .commodity-card.spice { background: linear-gradient(135deg, #ff6b6b, #ff8787); }
+        .commodity-card.silk { background: linear-gradient(135deg, #4ecdc4, #45b7d1); }
+        .commodity-card.gem { background: linear-gradient(135deg, #a8e6cf, #56ab91); }
+        .commodity-card.metal { background: linear-gradient(135deg, #c9ada7, #9a8c98); }
+        .commodity-card.book { background: linear-gradient(135deg, #f4a261, #e76f51); }
+
+        .commodity-card.selected {
+            border-color: gold;
+            box-shadow: 0 0 10px gold;
+        }
+
+        .player-info {
+            background: #fff;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #8B4513;
+        }
+
+        .player-info.active {
+            background: #ffe4b5;
+            border-left-color: #FFD700;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .player-resources {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .contract-card {
+            background: #fff;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .contract-requirements {
+            font-size: 0.85em;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #8B4513;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #654321;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #D2691E;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #A0522D;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auction-area {
+            background: #ffe4b5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px dashed #8B4513;
+        }
+
+        .auction-commodities {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .bid-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .bid-input {
+            width: 80px;
+            padding: 8px;
+            font-size: 1.2em;
+            text-align: center;
+            border: 2px solid #8B4513;
+            border-radius: 5px;
+        }
+
+        .bluff-checkbox {
+            transform: scale(1.5);
+            margin: 0 10px;
+        }
+
+        .phase-indicator {
+            background: #FFD700;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .trade-interface {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .trade-offer {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .trade-side {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #8B4513;
+        }
+
+        .log-area {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .log-entry.important {
+            color: #d63031;
+            font-weight: bold;
+        }
+
+        .victory-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .victory-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .victory-content h2 {
+            color: #FFD700;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>⚖️ MERCHANT GUILDS ⚖️</h1>
+        <p class="tagline">Hybrid Auction & Negotiation Trading Game</p>
+
+        <div class="phase-indicator" id="phaseIndicator">
+            Game Starting...
+        </div>
+
+        <div class="game-layout">
+            <!-- Left Sidebar - Players -->
+            <div class="sidebar">
+                <h2>Players</h2>
+                <div id="playersArea"></div>
+
+                <div class="section">
+                    <h3>Your Status</h3>
+                    <div id="yourStatus">
+                        Gold: <span id="yourGold">20</span> 💰<br>
+                        Bluff Tokens: <span id="yourBluffs">12</span> 🎭<br>
+                        Prestige: <span id="yourPrestige">0</span> ⭐
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Game Area -->
+            <div class="main-area">
+                <!-- Auction Phase -->
+                <div id="auctionPhase" style="display:none;">
+                    <div class="auction-area">
+                        <h2>🔨 Auction Phase</h2>
+                        <p>Bid for these commodities:</p>
+                        <div class="auction-commodities" id="auctionCommodities"></div>
+
+                        <div class="bid-controls">
+                            <label>Your Bid:</label>
+                            <input type="number" id="bidAmount" class="bid-input" min="0" max="20" value="0">
+                            <label>
+                                <input type="checkbox" id="useBluff" class="bluff-checkbox">
+                                Use Bluff Tokens
+                            </label>
+                            <label id="bluffCountLabel" style="display:none;">
+                                Bluff Tokens:
+                                <input type="number" id="bluffCount" class="bid-input" min="1" max="3" value="1" style="width:60px;">
+                            </label>
+                        </div>
+
+                        <button class="btn-primary" onclick="game.submitBid()">Submit Bid</button>
+                        <div id="biddingStatus" style="margin-top:10px; font-style:italic;"></div>
+                    </div>
+                </div>
+
+                <!-- Trading Phase -->
+                <div id="tradingPhase" style="display:none;">
+                    <div class="trade-interface">
+                        <h2>🤝 Trading Phase</h2>
+                        <p>Select your commodities to trade, then choose an opponent and their commodities.</p>
+
+                        <div class="section">
+                            <h3>Your Commodities</h3>
+                            <div id="yourCommoditiesForTrade"></div>
+                        </div>
+
+                        <div class="section">
+                            <h3>Trading Partner</h3>
+                            <select id="tradePartner" class="bid-input" style="width:200px;" onchange="game.showPartnerCommodities()">
+                                <option value="">Select partner...</option>
+                            </select>
+                        </div>
+
+                        <div class="section" id="partnerCommoditiesSection" style="display:none;">
+                            <h3>Partner's Commodities</h3>
+                            <div id="partnerCommoditiesForTrade"></div>
+                        </div>
+
+                        <button class="btn-success" onclick="game.proposeTrade()">Propose Trade</button>
+                        <button class="btn-secondary" onclick="game.skipTrading()">Skip Trading</button>
+
+                        <div id="tradeStatus" style="margin-top:10px; font-style:italic;"></div>
+                    </div>
+                </div>
+
+                <!-- Contracts -->
+                <div class="section">
+                    <h2>📜 Available Contracts</h2>
+                    <div id="contractsArea"></div>
+                </div>
+
+                <!-- Your Commodities -->
+                <div class="section">
+                    <h2>Your Warehouse</h2>
+                    <div id="yourCommodities"></div>
+                    <button class="btn-secondary" onclick="game.checkContracts()">Check Contracts</button>
+                </div>
+
+                <!-- Game Log -->
+                <div class="section">
+                    <h2>Game Log</h2>
+                    <div class="log-area" id="gameLog"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Info -->
+            <div class="sidebar">
+                <h2>Game Info</h2>
+                <div class="section">
+                    <h3>Round: <span id="roundNumber">1</span></h3>
+                    <h3>Victory Conditions</h3>
+                    <ul style="font-size:0.9em; margin-left:20px;">
+                        <li>3 Contracts Completed</li>
+                        <li>50 Gold Coins</li>
+                        <li>Monopoly (all 4 of one type)</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h3>Commodity Types</h3>
+                    <div style="font-size:0.85em;">
+                        🌶️ Spices<br>
+                        🧵 Silks<br>
+                        💎 Gems<br>
+                        🔨 Metals<br>
+                        📚 Books
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Controls</h3>
+                    <button class="btn-primary" style="width:100%;" onclick="game.newGame()">New Game</button>
+                    <button class="btn-secondary" style="width:100%;" onclick="game.showRules()">Rules</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="victoryModal" class="victory-modal">
+        <div class="victory-content">
+            <h2>🏆 Victory! 🏆</h2>
+            <p id="victoryMessage"></p>
+            <button class="btn-primary" onclick="game.newGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const COMMODITY_TYPES = ['spice', 'silk', 'gem', 'metal', 'book'];
+        const COMMODITY_NAMES = {
+            spice: ['Saffron', 'Cinnamon', 'Pepper', 'Cardamom'],
+            silk: ['Chinese', 'Persian', 'Indian', 'Byzantine'],
+            gem: ['Ruby', 'Sapphire', 'Emerald', 'Diamond'],
+            metal: ['Gold', 'Silver', 'Bronze', 'Copper'],
+            book: ['Medicine', 'Astronomy', 'Philosophy', 'Mathematics']
+        };
+        const COMMODITY_ICONS = {
+            spice: '🌶️', silk: '🧵', gem: '💎', metal: '🔨', book: '📚'
+        };
+
+        class MerchantGuildsGame {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.round = 1;
+                this.phase = 'auction'; // auction, trading, contracts
+                this.players = this.createPlayers();
+                this.currentPlayer = 0;
+                this.auctionCommodities = [];
+                this.contracts = this.generateContracts(5);
+                this.gameOver = false;
+
+                // Create commodity deck
+                this.deck = this.createDeck();
+                this.shuffle(this.deck);
+
+                // Deal initial commodities
+                this.players.forEach(p => {
+                    for (let i = 0; i < 3; i++) {
+                        p.commodities.push(this.deck.pop());
+                    }
+                });
+
+                this.selectedForTrade = [];
+                this.partnerSelectedForTrade = [];
+
+                this.updateUI();
+                this.startRound();
+            }
+
+            createPlayers() {
+                return [
+                    { name: 'You', gold: 20, bluffTokens: 12, commodities: [], prestige: 0, isHuman: true },
+                    { name: 'AI - Easy', gold: 20, bluffTokens: 12, commodities: [], prestige: 0, difficulty: 'easy' },
+                    { name: 'AI - Medium', gold: 20, bluffTokens: 12, commodities: [], prestige: 0, difficulty: 'medium' },
+                    { name: 'AI - Hard', gold: 20, bluffTokens: 12, commodities: [], prestige: 0, difficulty: 'hard' }
+                ];
+            }
+
+            createDeck() {
+                const deck = [];
+                COMMODITY_TYPES.forEach(type => {
+                    COMMODITY_NAMES[type].forEach(name => {
+                        deck.push({ type, name });
+                    });
+                });
+                return deck;
+            }
+
+            shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            generateContracts(count) {
+                const contracts = [];
+                const templates = [
+                    { name: 'Spice Caravan', req: { spice: 3, metal: 2 }, prestige: 1 },
+                    { name: 'Royal Commission', req: { silk: 4, book: 1 }, prestige: 1 },
+                    { name: 'Treasure Hoard', req: { gem: 3, gold: 5 }, prestige: 1 },
+                    { name: 'Library Collection', req: { book: 3, silk: 1 }, prestige: 1 },
+                    { name: 'Jeweler\'s Delight', req: { gem: 2, metal: 2, silk: 1 }, prestige: 1 },
+                    { name: 'Eastern Trader', req: { spice: 2, silk: 2, book: 1 }, prestige: 1 },
+                    { name: 'Grand Bazaar', req: { spice: 1, silk: 1, gem: 1, metal: 1 }, prestige: 1 }
+                ];
+
+                for (let i = 0; i < count; i++) {
+                    contracts.push(JSON.parse(JSON.stringify(templates[i % templates.length])));
+                }
+                return contracts;
+            }
+
+            startRound() {
+                this.log(`--- Round ${this.round} ---`);
+                this.phase = 'auction';
+
+                // Draw 3 commodities for auction
+                this.auctionCommodities = [];
+                for (let i = 0; i < 3 && this.deck.length > 0; i++) {
+                    this.auctionCommodities.push(this.deck.pop());
+                }
+
+                this.log(`Auction: ${this.auctionCommodities.map(c => `${COMMODITY_ICONS[c.type]} ${c.name}`).join(', ')}`);
+
+                this.bids = [];
+                this.updateUI();
+                this.showPhase('auction');
+            }
+
+            submitBid() {
+                const amount = parseInt(document.getElementById('bidAmount').value) || 0;
+                const useBluff = document.getElementById('useBluff').checked;
+                const bluffCount = useBluff ? (parseInt(document.getElementById('bluffCount').value) || 1) : 0;
+
+                const player = this.players[0];
+
+                if (amount > player.gold) {
+                    alert('Not enough gold!');
+                    return;
+                }
+
+                if (bluffCount > player.bluffTokens) {
+                    alert('Not enough bluff tokens!');
+                    return;
+                }
+
+                this.bids.push({
+                    playerIndex: 0,
+                    realBid: amount,
+                    bluffTokens: bluffCount,
+                    apparentBid: amount + bluffCount
+                });
+
+                this.log('You submitted your bid.');
+                document.getElementById('biddingStatus').textContent = 'Bid submitted! AI players are bidding...';
+
+                // AI bids
+                setTimeout(() => {
+                    this.aiPlayers Bid();
+                    this.resolveAuction();
+                }, 1000);
+            }
+
+            aiPlayersBid() {
+                for (let i = 1; i < this.players.length; i++) {
+                    const player = this.players[i];
+                    const bid = this.calculateAIBid(player, i);
+                    this.bids.push(bid);
+                }
+            }
+
+            calculateAIBid(player, playerIndex) {
+                let realBid = 0;
+                let bluffTokens = 0;
+
+                if (player.difficulty === 'easy') {
+                    realBid = Math.floor(Math.random() * Math.min(10, player.gold));
+                    bluffTokens = Math.random() < 0.3 && player.bluffTokens > 0 ? 1 : 0;
+                } else if (player.difficulty === 'medium') {
+                    realBid = Math.floor(Math.random() * Math.min(15, player.gold));
+                    bluffTokens = Math.random() < 0.4 && player.bluffTokens > 1 ? Math.floor(Math.random() * 2) + 1 : 0;
+                } else {
+                    // Hard AI - more strategic
+                    const valueEstimate = this.auctionCommodities.length * 5;
+                    realBid = Math.floor(Math.random() * valueEstimate + valueEstimate * 0.5);
+                    realBid = Math.min(realBid, player.gold);
+                    bluffTokens = Math.random() < 0.5 && player.bluffTokens > 2 ? Math.floor(Math.random() * 3) + 1 : 0;
+                }
+
+                return {
+                    playerIndex,
+                    realBid,
+                    bluffTokens,
+                    apparentBid: realBid + bluffTokens
+                };
+            }
+
+            resolveAuction() {
+                // Find highest real bid
+                let maxRealBid = -1;
+                let winners = [];
+
+                this.bids.forEach(bid => {
+                    if (bid.realBid > maxRealBid) {
+                        maxRealBid = bid.realBid;
+                        winners = [bid];
+                    } else if (bid.realBid === maxRealBid) {
+                        winners.push(bid);
+                    }
+                });
+
+                // Log all bids
+                this.bids.forEach(bid => {
+                    const player = this.players[bid.playerIndex];
+                    const bluffInfo = bid.bluffTokens > 0 ? ` (${bid.bluffTokens} bluff tokens)` : '';
+                    this.log(`${player.name} bid ${bid.realBid} gold${bluffInfo}`);
+                });
+
+                if (winners.length === 1) {
+                    const winner = winners[0];
+                    const player = this.players[winner.playerIndex];
+
+                    player.gold -= winner.realBid;
+                    player.bluffTokens -= winner.bluffTokens;
+                    player.commodities.push(...this.auctionCommodities);
+
+                    this.log(`${player.name} wins the auction for ${winner.realBid} gold!`, true);
+                } else {
+                    this.log('Tie! No one wins the auction.', true);
+                }
+
+                // Move to trading phase
+                setTimeout(() => {
+                    this.startTradingPhase();
+                }, 2000);
+            }
+
+            startTradingPhase() {
+                this.phase = 'trading';
+                this.log('--- Trading Phase ---');
+                this.updateUI();
+                this.showPhase('trading');
+
+                // Populate trade partner dropdown
+                const select = document.getElementById('tradePartner');
+                select.innerHTML = '<option value="">Select partner...</option>';
+                this.players.forEach((p, i) => {
+                    if (i !== 0) {
+                        select.innerHTML += `<option value="${i}">${p.name}</option>`;
+                    }
+                });
+            }
+
+            showPartnerCommodities() {
+                const partnerIndex = parseInt(document.getElementById('tradePartner').value);
+                if (!isNaN(partnerIndex)) {
+                    document.getElementById('partnerCommoditiesSection').style.display = 'block';
+                    this.renderPartnerCommodities(partnerIndex);
+                }
+            }
+
+            renderPartnerCommodities(partnerIndex) {
+                const partner = this.players[partnerIndex];
+                const container = document.getElementById('partnerCommoditiesForTrade');
+                container.innerHTML = '';
+
+                partner.commodities.forEach((comm, idx) => {
+                    const card = this.createCommodityCard(comm);
+                    card.onclick = () => this.togglePartnerCommodity(idx);
+                    card.id = `partner-commodity-${idx}`;
+                    container.appendChild(card);
+                });
+            }
+
+            toggleCommodity(index) {
+                const idx = this.selectedForTrade.indexOf(index);
+                if (idx > -1) {
+                    this.selectedForTrade.splice(idx, 1);
+                } else {
+                    this.selectedForTrade.push(index);
+                }
+                this.renderYourTradeCommodities();
+            }
+
+            togglePartnerCommodity(index) {
+                const idx = this.partnerSelectedForTrade.indexOf(index);
+                if (idx > -1) {
+                    this.partnerSelectedForTrade.splice(idx, 1);
+                } else {
+                    this.partnerSelectedForTrade.push(index);
+                }
+                this.renderPartnerCommodities(parseInt(document.getElementById('tradePartner').value));
+            }
+
+            renderYourTradeCommodities() {
+                const container = document.getElementById('yourCommoditiesForTrade');
+                const player = this.players[0];
+                container.innerHTML = '';
+
+                player.commodities.forEach((comm, idx) => {
+                    const card = this.createCommodityCard(comm);
+                    card.onclick = () => this.toggleCommodity(idx);
+                    if (this.selectedForTrade.includes(idx)) {
+                        card.classList.add('selected');
+                    }
+                    container.appendChild(card);
+                });
+            }
+
+            proposeTrade() {
+                const partnerIndex = parseInt(document.getElementById('tradePartner').value);
+                if (isNaN(partnerIndex)) {
+                    alert('Select a trading partner!');
+                    return;
+                }
+
+                if (this.selectedForTrade.length === 0 || this.partnerSelectedForTrade.length === 0) {
+                    alert('Select commodities from both sides!');
+                    return;
+                }
+
+                // Simple AI acceptance logic
+                const partner = this.players[partnerIndex];
+                const player = this.players[0];
+
+                // AI accepts if they get at least as many commodities as they give
+                const aiAccepts = this.partnerSelectedForTrade.length <= this.selectedForTrade.length || Math.random() < 0.4;
+
+                if (aiAccepts) {
+                    // Execute trade
+                    const yourCommodities = this.selectedForTrade.map(i => player.commodities[i]);
+                    const partnerCommodities = this.partnerSelectedForTrade.map(i => partner.commodities[i]);
+
+                    // Remove from both
+                    this.selectedForTrade.sort((a, b) => b - a).forEach(i => player.commodities.splice(i, 1));
+                    this.partnerSelectedForTrade.sort((a, b) => b - a).forEach(i => partner.commodities.splice(i, 1));
+
+                    // Add to opposite
+                    player.commodities.push(...partnerCommodities);
+                    partner.commodities.push(...yourCommodities);
+
+                    this.log(`Trade accepted with ${partner.name}!`, true);
+                    this.selectedForTrade = [];
+                    this.partnerSelectedForTrade = [];
+                    this.skipTrading();
+                } else {
+                    this.log(`${partner.name} rejected your trade.`);
+                    this.selectedForTrade = [];
+                    this.partnerSelectedForTrade = [];
+                    this.renderYourTradeCommodities();
+                }
+            }
+
+            skipTrading() {
+                // AI trades among themselves
+                this.log('AI players are trading...');
+                setTimeout(() => {
+                    this.startContractsPhase();
+                }, 1000);
+            }
+
+            startContractsPhase() {
+                this.phase = 'contracts';
+                this.log('--- Contract Completion Phase ---');
+                this.checkContracts();
+                this.checkVictory();
+
+                if (!this.gameOver) {
+                    setTimeout(() => {
+                        this.round++;
+                        this.startRound();
+                    }, 2000);
+                }
+            }
+
+            checkContracts() {
+                const player = this.players[0];
+
+                this.contracts.forEach((contract, idx) => {
+                    if (this.canCompleteContract(player, contract)) {
+                        if (confirm(`Complete contract "${contract.name}"?`)) {
+                            this.completeContract(player, contract, idx);
+                        }
+                    }
+                });
+
+                this.updateUI();
+            }
+
+            canCompleteContract(player, contract) {
+                const counts = {};
+                player.commodities.forEach(c => {
+                    counts[c.type] = (counts[c.type] || 0) + 1;
+                });
+
+                for (const [type, needed] of Object.entries(contract.req)) {
+                    if (type === 'gold') {
+                        if (player.gold < needed) return false;
+                    } else {
+                        if ((counts[type] || 0) < needed) return false;
+                    }
+                }
+
+                return true;
+            }
+
+            completeContract(player, contract, contractIndex) {
+                // Remove commodities
+                const toRemove = { ...contract.req };
+                const newCommodities = [];
+
+                player.commodities.forEach(c => {
+                    if (toRemove[c.type] && toRemove[c.type] > 0) {
+                        toRemove[c.type]--;
+                    } else {
+                        newCommodities.push(c);
+                    }
+                });
+
+                player.commodities = newCommodities;
+
+                // Remove gold if needed
+                if (contract.req.gold) {
+                    player.gold -= contract.req.gold;
+                }
+
+                player.prestige += contract.prestige;
+                this.log(`${player.name} completed contract: ${contract.name}!`, true);
+
+                // Replace contract
+                this.contracts.splice(contractIndex, 1);
+                this.contracts.push(this.generateContracts(1)[0]);
+
+                this.updateUI();
+            }
+
+            checkVictory() {
+                this.players.forEach(player => {
+                    // 3 prestige
+                    if (player.prestige >= 3) {
+                        this.declareVictory(player.name, 'Guild Prestige (3 contracts)');
+                        return;
+                    }
+
+                    // 50 gold
+                    if (player.gold >= 50) {
+                        this.declareVictory(player.name, 'Economic Dominance (50 gold)');
+                        return;
+                    }
+
+                    // Monopoly
+                    const counts = {};
+                    player.commodities.forEach(c => {
+                        counts[c.type] = (counts[c.type] || 0) + 1;
+                    });
+
+                    for (const [type, count] of Object.entries(counts)) {
+                        if (count >= 4) {
+                            this.declareVictory(player.name, `Monopoly (${COMMODITY_ICONS[type]} ${type})`);
+                            return;
+                        }
+                    }
+                });
+            }
+
+            declareVictory(winner, method) {
+                this.gameOver = true;
+                this.log(`GAME OVER: ${winner} wins via ${method}!`, true);
+
+                const modal = document.getElementById('victoryModal');
+                const message = document.getElementById('victoryMessage');
+                message.innerHTML = `<strong>${winner}</strong> wins!<br>Victory via ${method}`;
+                modal.style.display = 'flex';
+            }
+
+            showPhase(phase) {
+                document.getElementById('auctionPhase').style.display = phase === 'auction' ? 'block' : 'none';
+                document.getElementById('tradingPhase').style.display = phase === 'trading' ? 'block' : 'none';
+
+                if (phase === 'auction') {
+                    this.renderAuctionCommodities();
+                } else if (phase === 'trading') {
+                    this.selectedForTrade = [];
+                    this.partnerSelectedForTrade = [];
+                    this.renderYourTradeCommodities();
+                }
+            }
+
+            renderAuctionCommodities() {
+                const container = document.getElementById('auctionCommodities');
+                container.innerHTML = '';
+                this.auctionCommodities.forEach(comm => {
+                    container.appendChild(this.createCommodityCard(comm));
+                });
+            }
+
+            createCommodityCard(commodity) {
+                const card = document.createElement('div');
+                card.className = `commodity-card ${commodity.type}`;
+                card.innerHTML = `
+                    <div style="font-size:1.5em;">${COMMODITY_ICONS[commodity.type]}</div>
+                    <div style="font-size:0.7em;">${commodity.name}</div>
+                `;
+                return card;
+            }
+
+            updateUI() {
+                // Phase indicator
+                let phaseText = 'Unknown Phase';
+                if (this.phase === 'auction') phaseText = '🔨 Auction Phase';
+                else if (this.phase === 'trading') phaseText = '🤝 Trading Phase';
+                else if (this.phase === 'contracts') phaseText = '📜 Contract Phase';
+                document.getElementById('phaseIndicator').textContent = phaseText;
+
+                // Round number
+                document.getElementById('roundNumber').textContent = this.round;
+
+                // Your status
+                const you = this.players[0];
+                document.getElementById('yourGold').textContent = you.gold;
+                document.getElementById('yourBluffs').textContent = you.bluffTokens;
+                document.getElementById('yourPrestige').textContent = you.prestige;
+
+                // Players area
+                const playersArea = document.getElementById('playersArea');
+                playersArea.innerHTML = '';
+                this.players.forEach((p, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'player-info' + (i === this.currentPlayer ? ' active' : '');
+                    div.innerHTML = `
+                        <div class="player-name">${p.name}</div>
+                        <div class="player-resources">
+                            💰 ${p.gold} | 🎭 ${p.bluffTokens} | ⭐ ${p.prestige}<br>
+                            📦 ${p.commodities.length} commodities
+                        </div>
+                    `;
+                    playersArea.appendChild(div);
+                });
+
+                // Your commodities
+                const yourComms = document.getElementById('yourCommodities');
+                yourComms.innerHTML = '';
+                you.commodities.forEach(comm => {
+                    yourComms.appendChild(this.createCommodityCard(comm));
+                });
+
+                // Contracts
+                const contractsArea = document.getElementById('contractsArea');
+                contractsArea.innerHTML = '';
+                this.contracts.forEach((contract, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'contract-card';
+                    const reqText = Object.entries(contract.req).map(([type, count]) => {
+                        if (type === 'gold') return `${count} gold`;
+                        return `${count} ${COMMODITY_ICONS[type]} ${type}`;
+                    }).join(', ');
+                    div.innerHTML = `
+                        <strong>${contract.name}</strong>
+                        <div class="contract-requirements">Requires: ${reqText}</div>
+                        <div style="color: #FFD700;">Reward: ${contract.prestige} Prestige ⭐</div>
+                    `;
+                    contractsArea.appendChild(div);
+                });
+
+                // Bluff checkbox handler
+                document.getElementById('useBluff').onchange = (e) => {
+                    document.getElementById('bluffCountLabel').style.display = e.target.checked ? 'inline' : 'none';
+                };
+            }
+
+            log(message, important = false) {
+                const logArea = document.getElementById('gameLog');
+                const entry = document.createElement('div');
+                entry.className = 'log-entry' + (important ? ' important' : '');
+                entry.textContent = message;
+                logArea.appendChild(entry);
+                logArea.scrollTop = logArea.scrollHeight;
+            }
+
+            newGame() {
+                document.getElementById('victoryModal').style.display = 'none';
+                this.reset();
+            }
+
+            showRules() {
+                alert(`MERCHANT GUILDS RULES
+
+GOAL: Be first to achieve ANY victory condition:
+- Complete 3 contracts (prestige)
+- Accumulate 50 gold coins
+- Monopoly: Control 4 of any commodity type
+
+EACH ROUND:
+1. AUCTION: Bid for 3 commodities (can use bluff tokens!)
+2. TRADING: Freely negotiate trades with other players
+3. CONTRACTS: Complete contracts if you have resources
+
+BLUFFING: You have 12 bluff tokens. Use them to make your bid APPEAR higher without spending gold!
+
+TRADING: Select your commodities and partner's commodities, then propose trade.
+
+Good luck!`);
+            }
+        }
+
+        // Initialize game
+        const game = new MerchantGuildsGame();
+        document.getElementById('useBluff').onchange = (e) => {
+            document.getElementById('bluffCountLabel').style.display = e.target.checked ? 'inline' : 'none';
+        };
+    </script>
+</body>
+</html>
